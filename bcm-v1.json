@@ -1,0 +1,152 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://bcm-spec.org/schema/v1/bcm.json",
+  "title": "Business Context Manifest",
+  "description": "A machine-readable document describing how AI agents should interact with a company for specific transaction types.",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["domain", "transaction_type", "version", "last_updated"],
+  "properties": {
+    "domain": {
+      "type": "string",
+      "description": "The verified domain of the publishing company",
+      "example": "salesforce.com"
+    },
+    "transaction_type": {
+      "type": "string",
+      "enum": [
+        "invoice_submission",
+        "purchase_order",
+        "rfq_response",
+        "vendor_qualification",
+        "compliance_attestation",
+        "contract_amendment",
+        "delivery_confirmation",
+        "payment_terms"
+      ],
+      "description": "The type of B2B transaction this BCM governs"
+    },
+    "accepted_formats": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Document/data formats this company accepts",
+      "example": ["PDF", "UBL 2.1", "EDI X12 810", "JSON"]
+    },
+    "required_fields": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Fields that must be present in every submission",
+      "example": ["po_number", "invoice_date", "line_items", "vendor_id"]
+    },
+    "authority_limits": {
+      "type": "object",
+      "description": "Thresholds that determine routing and approval requirements",
+      "properties": {
+        "auto_approve_usd": {
+          "type": "number",
+          "description": "Transactions below this value are auto-approved"
+        },
+        "requires_manager_approval_usd": {
+          "type": "number",
+          "description": "Transactions above this require manager approval"
+        },
+        "requires_legal_review_usd": {
+          "type": "number",
+          "description": "Transactions above this require legal review"
+        },
+        "requires_cfo_approval_usd": {
+          "type": "number",
+          "description": "Transactions above this require CFO approval"
+        }
+      }
+    },
+    "compliance_requirements": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Compliance prerequisites that must be satisfied",
+      "example": ["W9_on_file", "MSA_signed", "insurance_certificate", "SOC2_report"]
+    },
+    "response_sla": {
+      "type": "object",
+      "description": "Expected response times for this transaction type",
+      "properties": {
+        "acknowledgment_hours": { "type": "number" },
+        "processing_hours": { "type": "number" },
+        "escalation_hours": { "type": "number" }
+      }
+    },
+    "submission_endpoint": {
+      "type": "object",
+      "description": "Where and how to submit this transaction type",
+      "properties": {
+        "email": { "type": "string" },
+        "portal_url": { "type": "string" },
+        "api_endpoint": { "type": "string" },
+        "preferred_channel": {
+          "type": "string",
+          "enum": ["email", "portal", "api", "edi"]
+        }
+      }
+    },
+    "escalation_path": {
+      "type": "object",
+      "description": "Who to contact if the submission is not acknowledged",
+      "properties": {
+        "contact_email": { "type": "string" },
+        "contact_role": { "type": "string" }
+      }
+    },
+    "data_residency": {
+      "type": "string",
+      "description": "Geographic data storage requirement",
+      "example": "US",
+      "enum": ["US", "EU", "UK", "APAC", "GLOBAL"]
+    },
+    "custom_fields": {
+      "type": "object",
+      "description": "Company-specific additional requirements",
+      "additionalProperties": true
+    },
+    "version": {
+      "type": "string",
+      "description": "BCM spec version this document conforms to",
+      "example": "1.0"
+    },
+    "last_updated": {
+      "type": "string",
+      "format": "date",
+      "description": "Date this BCM was last reviewed and updated"
+    },
+    "expires": {
+      "type": "string",
+      "format": "date",
+      "description": "Date after which this BCM should be re-verified"
+    }
+  },
+  "examples": [
+    {
+      "domain": "acme.com",
+      "transaction_type": "invoice_submission",
+      "accepted_formats": ["PDF", "UBL 2.1"],
+      "required_fields": ["po_number", "invoice_date", "line_items", "vendor_id"],
+      "authority_limits": {
+        "auto_approve_usd": 5000,
+        "requires_manager_approval_usd": 25000,
+        "requires_legal_review_usd": 100000
+      },
+      "compliance_requirements": ["W9_on_file", "MSA_signed"],
+      "response_sla": {
+        "acknowledgment_hours": 4,
+        "processing_hours": 48,
+        "escalation_hours": 72
+      },
+      "submission_endpoint": {
+        "email": "ap@acme.com",
+        "preferred_channel": "email"
+      },
+      "data_residency": "US",
+      "version": "1.0",
+      "last_updated": "2026-03-08"
+    }
+  ]
+}
